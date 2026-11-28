@@ -19,3 +19,7 @@ __pycache__/
 # Herramientas descargadas y reportes locales
 herramientas/
 reportes/
+
+# Planes de Terraform (contienen secretos en texto plano)
+tfplan
+*.tfplan
