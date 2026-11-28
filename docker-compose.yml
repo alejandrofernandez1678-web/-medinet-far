@@ -1,0 +1,47 @@
+# Entorno local completo: docker compose up --build   (requiere un archivo .env basado en .env.example)
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: far
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - db_data:/var/lib/postgresql/data      # volumen persistente
+    networks: [interna]                       # la BD NO es accesible desde fuera
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d far"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    env_file: .env                            # cero credenciales en el código
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/far
+      NODE_NAME: local
+    depends_on:
+      db: { condition: service_healthy }
+    ports: ["8000:8000"]
+    networks: [interna, publica]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  frontend:
+    build: ./frontend
+    ports: ["8080:8080"]
+    networks: [publica]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+networks:
+  interna:
+    internal: true                            # red virtual interna sin salida a Internet
+  publica: {}
+
+volumes:
+  db_data:

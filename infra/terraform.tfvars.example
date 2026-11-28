@@ -1,0 +1,6 @@
+# Copiar a terraform.tfvars (está en .gitignore) y completar.
+dominio         = "medinet-far.duckdns.org"
+certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/xxxxxxxx"
+imagen_backend  = "ghcr.io/USUARIO_GITHUB/far-backend"
+imagen_frontend = "ghcr.io/USUARIO_GITHUB/far-frontend"
+imagen_tag      = "latest"

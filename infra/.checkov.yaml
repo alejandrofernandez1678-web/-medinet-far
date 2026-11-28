@@ -1,0 +1,21 @@
+# Configuración de Checkov (escaneo de seguridad IaC).
+# Cada control omitido es una ACEPTACIÓN DE RIESGO documentada (ver README, sección "Triaging IaC"),
+# motivada por las restricciones de AWS Academy (LabRole fijo, sin creación de roles IAM ni WAF)
+# o por la naturaleza efímera del laboratorio. Todos los demás controles deben pasar.
+framework:
+  - terraform
+compact: true
+skip-check:
+  - CKV_AWS_91    # Access logs del ALB: requiere bucket S3 con política para ELB; reemplazado por logs JSON de la app.
+  - CKV_AWS_150   # Protección contra borrado del ALB: el laboratorio se destruye y recrea (terraform destroy).
+  - CKV_AWS_293   # Protección contra borrado de RDS: ídem, entorno académico efímero.
+  - CKV_AWS_394   # Fijar identidad de AZ: se usan siempre las 2 primeras AZ disponibles de la región.
+  - CKV_AWS_118   # Enhanced Monitoring de RDS: requiere crear un rol IAM (no permitido en AWS Academy).
+  - CKV_AWS_161   # Autenticación IAM en RDS: requiere políticas IAM propias (no permitido en AWS Academy).
+  - CKV_AWS_353   # Performance Insights: no soportado / sin costo justificable en db.t3.micro.
+  - CKV_AWS_157   # RDS Multi-AZ: configurable con rds_multi_az=true; el DB Subnet Group ya es Multi-AZ.
+  - CKV_AWS_337   # SSM con CMK propia: se usa la llave administrada aws/ssm (cifrado KMS igualmente activo).
+  - CKV_AWS_260   # Puerto 80 abierto: SOLO para redirigir 301 a HTTPS (exigido por la pauta).
+  - CKV2_AWS_28   # WAF en el ALB: WAFv2 no disponible en AWS Academy Learner Lab.
+  - CKV2_AWS_11   # VPC Flow Logs: requiere rol IAM para CloudWatch (no permitido en AWS Academy).
+  - CKV_AWS_378   # Target group HTTP: TLS termina en el ALB; tráfico interno en subredes privadas con SG chaining.

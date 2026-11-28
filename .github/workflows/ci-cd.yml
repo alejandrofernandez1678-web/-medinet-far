@@ -1,0 +1,145 @@
+# Pipeline DevSecOps del módulo FAR.
+# Etapas: Secret scanning -> Test + SAST + SCA -> IaC scan -> Build + escaneo de imágenes -> Deploy (CD) a EC2
+name: CI-CD FAR
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  secretos:
+    name: Escaneo de secretos (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  pruebas:
+    name: Test + SAST + SCA
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: far_test
+          POSTGRES_USER: far
+          POSTGRES_PASSWORD: far_solo_ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U far" --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - name: Pruebas unitarias e integración (incluye concurrencia sobre PostgreSQL)
+        env:
+          DATABASE_URL: postgresql+psycopg://far:far_solo_ci@localhost:5432/far_test
+        run: pytest -v
+      - name: SAST - Bandit
+        run: bandit -r app -ll
+      - name: SCA - pip-audit
+        run: pip-audit -r requirements.txt
+
+  iac:
+    name: IaC (Terraform validate + Checkov)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform -chdir=infra fmt -check -recursive
+      - run: terraform -chdir=infra init -backend=false -input=false
+      - run: terraform -chdir=infra validate
+      - name: Checkov
+        uses: bridgecrewio/checkov-action@v12
+        with:
+          directory: infra
+          config_file: infra/.checkov.yaml
+
+  build:
+    name: Build + escaneo de imágenes (Trivy) + publicación
+    needs: [secretos, pruebas, iac]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Nombres y tag de las imágenes
+        run: |
+          echo "OWNER=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_ENV"
+          echo "TAG=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+      - run: docker build -t ghcr.io/$OWNER/far-backend:$TAG backend
+      - run: docker build -t ghcr.io/$OWNER/far-frontend:$TAG frontend
+      - name: Trivy - backend
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ghcr.io/${{ env.OWNER }}/far-backend:${{ env.TAG }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Trivy - frontend
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ghcr.io/${{ env.OWNER }}/far-frontend:${{ env.TAG }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Publicar en GitHub Container Registry
+        if: github.event_name != 'pull_request'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          for img in far-backend far-frontend; do
+            docker tag ghcr.io/$OWNER/$img:$TAG ghcr.io/$OWNER/$img:latest
+            docker push ghcr.io/$OWNER/$img:$TAG
+            docker push ghcr.io/$OWNER/$img:latest
+          done
+
+  deploy:
+    name: Despliegue continuo a EC2 (SSM, rolling)
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: us-east-1
+      - name: Desplegar imagen con tag en ambos nodos (uno a la vez)
+        run: |
+          TAG=${GITHUB_SHA::7}
+          CMD_ID=$(aws ssm send-command --document-name AWS-RunShellScript \
+            --targets Key=tag:Rol,Values=far-app --max-concurrency 1 --max-errors 0 \
+            --comment "Despliegue $TAG" --parameters "commands=[\"/opt/far/deploy.sh $TAG\"]" \
+            --query Command.CommandId --output text)
+          echo "Comando SSM: $CMD_ID"
+          for i in $(seq 1 60); do
+            ESTADO=$(aws ssm list-commands --command-id "$CMD_ID" --query 'Commands[0].Status' --output text)
+            echo "Estado: $ESTADO"
+            case "$ESTADO" in
+              Success) exit 0 ;;
+              Failed|Cancelled|TimedOut) exit 1 ;;
+            esac
+            sleep 10
+          done
+          exit 1
+      - name: Prueba de humo por HTTPS
+        run: |
+          sleep 20
+          curl -fsS "https://${{ vars.FQDN }}/health"

@@ -1,0 +1,50 @@
+#!/bin/bash
+# Arranque del nodo: instala Docker, obtiene secretos desde SSM y ejecuta los contenedores endurecidos.
+set -euo pipefail
+
+dnf install -y docker
+systemctl enable --now docker
+
+mkdir -p /opt/far
+chmod 700 /opt/far
+
+obtener() {
+  aws ssm get-parameter --region "${region}" --with-decryption \
+    --name "/${proyecto}/$1" --query Parameter.Value --output text
+}
+
+umask 077
+cat > /opt/far/.env <<EOF
+DATABASE_URL=$(obtener database_url)
+JWT_SECRET=$(obtener jwt_secret)
+HMAC_KEY=$(obtener hmac_key)
+DATA_KEY=$(obtener data_key)
+ADMIN_EMAIL=$(obtener admin_email)
+ADMIN_PASSWORD=$(obtener admin_password)
+CORS_ORIGINS=$(obtener cors_origins)
+NODE_NAME=${nodo}
+EOF
+
+# Script de despliegue usado también por el pipeline CI/CD (vía SSM): ./deploy.sh <tag>
+cat > /opt/far/deploy.sh <<'EOS'
+#!/bin/bash
+set -euo pipefail
+TAG="$1"
+docker pull "${imagen_backend}:$TAG"
+docker pull "${imagen_frontend}:$TAG"
+docker rm -f far-backend far-frontend 2>/dev/null || true
+docker run -d --name far-backend --restart always --env-file /opt/far/.env -p 8000:8000 \
+  --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges \
+  "${imagen_backend}:$TAG"
+docker run -d --name far-frontend --restart always -p 8080:8080 \
+  --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges \
+  "${imagen_frontend}:$TAG"
+echo "$TAG" > /opt/far/version
+EOS
+chmod 700 /opt/far/deploy.sh
+
+# Reintenta hasta que las imágenes estén disponibles en el registro.
+for intento in $(seq 1 30); do
+  /opt/far/deploy.sh "${tag}" && break
+  sleep 20
+done

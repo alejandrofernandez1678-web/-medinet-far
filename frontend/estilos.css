@@ -1,0 +1,8 @@
+body { font-family: system-ui, sans-serif; background: #f4f6fa; color: #1b2430; margin: 0; }
+main { max-width: 640px; margin: 48px auto; padding: 0 16px; }
+h1 { margin: 0; color: #1f3864; }
+.sub { margin-top: 4px; color: #55606e; }
+.tarjeta { background: #fff; border: 1px solid #dde3ec; border-radius: 10px; padding: 16px 20px; margin-top: 16px; }
+.tarjeta h2 { font-size: 1.05rem; margin: 0 0 8px; }
+.nota { color: #55606e; font-size: .9rem; }
+a { color: #2e75b6; }

@@ -1,0 +1,21 @@
+# Secretos (nunca al repositorio)
+.env
+*.pem
+*.key
+*.crt
+.lego/
+# Terraform: el estado contiene valores sensibles
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# Herramientas descargadas y reportes locales
+herramientas/
+reportes/

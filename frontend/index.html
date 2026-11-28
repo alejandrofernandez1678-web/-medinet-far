@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MediNet-Core · Farmacia e Insumos</title>
+  <link rel="stylesheet" href="/estilos.css">
+</head>
+<body>
+  <main>
+    <h1>MediNet-Core</h1>
+    <p class="sub">Módulo FAR · Farmacia e Insumos</p>
+    <section class="tarjeta">
+      <h2>Estado del servicio</h2>
+      <p>API: <strong id="estado">consultando…</strong></p>
+      <p>Nodo que respondió: <strong id="nodo">—</strong></p>
+      <p class="nota">Recargue la página: el balanceador (ALB) reparte las peticiones entre los nodos de las 2 zonas de disponibilidad.</p>
+    </section>
+    <section class="tarjeta">
+      <h2>Documentación de la API</h2>
+      <p><a href="/docs">Abrir Swagger / OpenAPI</a></p>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
