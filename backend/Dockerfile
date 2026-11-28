@@ -8,7 +8,9 @@ RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 
 # ---------- Etapa 2: imagen final mínima ----------
 FROM python:3.12-alpine
-RUN apk add --no-cache libpq \
+# apk upgrade: aplica parches de seguridad del SO publicados después de la imagen base (hallazgos Trivy)
+RUN apk upgrade --no-cache \
+    && apk add --no-cache libpq \
     && python -m pip uninstall -y pip \
     && addgroup -S -g 10001 app \
     && adduser -S -D -H -u 10001 -G app app
