@@ -60,7 +60,8 @@ app = FastAPI(
                  "2. Presione **Authorize** e ingrese el token.\n\n"
                  "Controles: JWT, RBAC, Argon2id, bloqueo de cuenta, RUT cifrado (AES-256-GCM) y enmascarado, "
                  "dispensación transaccional anti condiciones de carrera y auditoría inmutable."),
-    docs_url="/docs", redoc_url=None, openapi_url="/openapi.json",
+    # /docs solo si EXPONER_DOCS=true (local). El contrato /openapi.json se mantiene para el DAST de API.
+    docs_url="/docs" if settings.exponer_docs else None, redoc_url=None, openapi_url="/openapi.json",
     lifespan=ciclo_de_vida,
 )
 
@@ -89,7 +90,13 @@ async def cabeceras_y_errores(request: Request, call_next):
     h["Referrer-Policy"] = "no-referrer"
     h["Permissions-Policy"] = "geolocation=(), camera=(), microphone=()"
     h["Cache-Control"] = "no-store"
-    h["Content-Security-Policy"] = CSP_DOCS if request.url.path.startswith("/docs") else CSP_API
+    es_docs = settings.exponer_docs and request.url.path.startswith("/docs")
+    h["Content-Security-Policy"] = CSP_DOCS if es_docs else CSP_API
+    # Aislamiento entre orígenes (hallazgos Low de ZAP: COOP / CORP / COEP)
+    h["Cross-Origin-Opener-Policy"] = "same-origin"
+    h["Cross-Origin-Resource-Policy"] = "same-origin"
+    if not es_docs:  # Swagger local usa recursos del CDN, incompatibles con require-corp
+        h["Cross-Origin-Embedder-Policy"] = "require-corp"
     h["X-Served-By"] = settings.node_name  # identifica el nodo (evidencia de balanceo y failover)
     return respuesta
 

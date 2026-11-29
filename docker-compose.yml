@@ -20,6 +20,7 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/far
       NODE_NAME: local
+      EXPONER_DOCS: "true"                    # Swagger solo en local; en AWS queda apagado
     depends_on:
       db: { condition: service_healthy }
     ports: ["8000:8000"]

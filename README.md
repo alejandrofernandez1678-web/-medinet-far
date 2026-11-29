@@ -87,7 +87,7 @@ cd ..
 .\pruebas\actualizar_duckdns.ps1 -Subdominio medinet-far -AlbDns (terraform -chdir=infra output -raw alb_dns)
 terraform -chdir=infra output -raw admin_password   # clave del admin inicial
 ```
-Abrir `https://medinet-far.duckdns.org/docs` → `POST /api/v1/auth/login` → **Authorize**.
+En AWS, Swagger (`/docs`) queda **desactivado** (corrección DAST: cargaba scripts desde un CDN externo); el contrato sigue en `https://<FQDN>/openapi.json`. Para usar Swagger, levantar el entorno local (`docker compose up`, que define `EXPONER_DOCS=true`) y abrir `http://localhost:8000/docs` → `POST /api/v1/auth/login` → **Authorize**.
 
 ### 3.6 Activar el despliegue continuo
 GitHub → *Settings* → *Secrets and variables* → *Actions*:

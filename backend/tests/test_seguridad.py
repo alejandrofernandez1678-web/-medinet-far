@@ -14,6 +14,15 @@ def test_health_y_cabeceras_de_seguridad(client):
     assert r.headers["X-Content-Type-Options"] == "nosniff"
     assert r.headers["X-Frame-Options"] == "DENY"
     assert "Content-Security-Policy" in r.headers
+    assert r.headers["Cross-Origin-Opener-Policy"] == "same-origin"
+    assert r.headers["Cross-Origin-Resource-Policy"] == "same-origin"
+    assert r.headers["Cross-Origin-Embedder-Policy"] == "require-corp"
+
+
+def test_swagger_desactivado_por_defecto_y_openapi_disponible(client):
+    """Corrección DAST: /docs (CDN externo) apagado en producción; el contrato OpenAPI sigue publicado."""
+    assert client.get("/docs").status_code == 404
+    assert client.get("/openapi.json").status_code == 200
 
 
 def test_sin_token_responde_401(client):

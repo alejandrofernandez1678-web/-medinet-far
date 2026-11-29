@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     admin_password: str | None = None
     max_intentos: int = 5
     bloqueo_minutos: int = 15
+    # Swagger UI (/docs) carga scripts desde un CDN externo (hallazgos Medium de ZAP: CSP y SRI).
+    # Seguro por defecto: apagado en producción; se activa solo en local con EXPONER_DOCS=true.
+    exponer_docs: bool = False
 
     @field_validator("jwt_secret", "hmac_key")
     @classmethod
