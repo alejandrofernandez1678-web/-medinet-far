@@ -1,0 +1,975 @@
+{
+	"@programName": "ZAP",
+	"@version": "2.17.1",
+	"@generated": "Sun, 29 Nov 2026 21:48:10",
+	"created": "2026-11-29T21:48:10.116841366Z",
+	"insights":[
+		{
+			"level": "Medium",
+			"reason": "Exceeded High",
+			"site": "https://desarrolloseguro.duckdns.org",
+			"key": "insight.code.4xx",
+			"description": "Percentage of responses with status code 4xx",
+			"statistic": "98"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "https://desarrolloseguro.duckdns.org",
+			"key": "insight.code.2xx",
+			"description": "Percentage of responses with status code 2xx",
+			"statistic": "1"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "https://desarrolloseguro.duckdns.org",
+			"key": "insight.endpoint.ctype.application/json",
+			"description": "Percentage of endpoints with content type application/json",
+			"statistic": "79"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "https://desarrolloseguro.duckdns.org",
+			"key": "insight.endpoint.ctype.text/html",
+			"description": "Percentage of endpoints with content type text/html",
+			"statistic": "20"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "https://desarrolloseguro.duckdns.org",
+			"key": "insight.endpoint.method.GET",
+			"description": "Percentage of endpoints with method GET",
+			"statistic": "66"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "https://desarrolloseguro.duckdns.org",
+			"key": "insight.endpoint.method.POST",
+			"description": "Percentage of endpoints with method POST",
+			"statistic": "33"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "https://desarrolloseguro.duckdns.org",
+			"key": "insight.endpoint.total",
+			"description": "Count of total endpoints",
+			"statistic": "63"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "https://desarrolloseguro.duckdns.org",
+			"key": "insight.response.slow",
+			"description": "Percentage of slow responses",
+			"statistic": "4"
+		}
+	],
+	"site":[ 
+		{
+			"@name": "https://desarrolloseguro.duckdns.org",
+			"@host": "desarrolloseguro.duckdns.org",
+			"@port": "443",
+			"@ssl": "true",
+			"alerts": [ 
+				{
+					"pluginid": "100001",
+					"alertRef": "100001",
+					"alert": "Unexpected Content-Type was returned",
+					"name": "Unexpected Content-Type was returned",
+					"riskcode": "1",
+					"confidence": "3",
+					"riskdesc": "Low (High)",
+					"desc": "<p>A Content-Type of text/html was returned by the server.</p><p>This is not one of the types expected to be returned by an API.</p><p>Raised by the 'Alert on Unexpected Content Types' script</p>",
+					"instances":[ 
+						{
+							"id": "39",
+							"uri": "https://desarrolloseguro.duckdns.org",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "2520",
+							"uri": "https://desarrolloseguro.duckdns.org/",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "16",
+							"uri": "https://desarrolloseguro.duckdns.org/3191904731311192291",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/3191904731311192291",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "21",
+							"uri": "https://desarrolloseguro.duckdns.org/3327456508356154788",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/3327456508356154788",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "40",
+							"uri": "https://desarrolloseguro.duckdns.org/api",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "2567",
+							"uri": "https://desarrolloseguro.duckdns.org/health/",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/health\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "2566",
+							"uri": "https://desarrolloseguro.duckdns.org/openapi.json/",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/openapi.json\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "1896",
+							"uri": "https://desarrolloseguro.duckdns.org/computeMetadata/v1/",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/computeMetadata\/v1\/ ()({email,password})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "1877",
+							"uri": "https://desarrolloseguro.duckdns.org/latest/meta-data/",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/latest\/meta-data\/ ()({email,password})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "1964",
+							"uri": "https://desarrolloseguro.duckdns.org/metadata/instance",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/metadata\/instance ()({email,password})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "1973",
+							"uri": "https://desarrolloseguro.duckdns.org/metadata/v1",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/metadata\/v1 ()({email,password})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "1914",
+							"uri": "https://desarrolloseguro.duckdns.org/opc/v1/instance/",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/opc\/v1\/instance\/ ()({email,password})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "1932",
+							"uri": "https://desarrolloseguro.duckdns.org/opc/v2/instance/",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/opc\/v2\/instance\/ ()({email,password})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "1982",
+							"uri": "https://desarrolloseguro.duckdns.org/openstack/latest/meta_data.json",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/openstack\/latest\/meta_data.json ()({email,password})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						}
+					],
+					"count": "14",
+					"systemic": false,
+					"solution": "",
+					"otherinfo": "",
+					"reference": "",
+					"cweid": "-1",
+					"wascid": "-1",
+					"sourceid": "44"
+				},
+				{
+					"pluginid": "100000",
+					"alertRef": "100000-1",
+					"alert": "A Client Error response code was returned by the server",
+					"name": "A Client Error response code was returned by the server",
+					"riskcode": "0",
+					"confidence": "3",
+					"riskdesc": "Informational (High)",
+					"desc": "<p>A response code of 404 was returned by the server.</p><p>This may indicate that the application is failing to handle unexpected input correctly.</p><p>Raised by the 'Alert on HTTP Response Code Error' script</p>",
+					"instances":[ 
+						{
+							"id": "2535",
+							"uri": "https://desarrolloseguro.duckdns.org/api/",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "23",
+							"uri": "https://desarrolloseguro.duckdns.org/api/5217466961093649606",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/5217466961093649606",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "41",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "2537",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "26",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/6787635062154193259",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/6787635062154193259",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "49",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/auth",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/auth",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "2539",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/auth/",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/auth\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "30",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/auth/5234738791142480953",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/auth\/5234738791142480953",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "2881",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/auth/actuator/health",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/auth\/actuator\/health",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "57",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/lotes",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/lotes",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "2543",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/lotes/",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/lotes\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "34",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/lotes/6872056137152818866",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/lotes\/6872056137152818866",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "65",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/lotes/medicamento",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/lotes\/medicamento",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "2544",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/lotes/medicamento/",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/lotes\/medicamento\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/lotes/medicamento/10",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/lotes\/medicamento\/10",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "2548",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/lotes/medicamento/10/",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/lotes\/medicamento\/10\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "35",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/lotes/medicamento/738449083172183639",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/lotes\/medicamento\/738449083172183639",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "73",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/medicamentos",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/medicamentos",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "2",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/medicamentos?buscar=&limite=50&desde=0",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/medicamentos (buscar,desde,limite)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "2554",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/medicamentos/",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/medicamentos\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "4",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/medicamentos/10",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/medicamentos\/10",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "2552",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/medicamentos/10/",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/medicamentos\/10\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "36",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/medicamentos/6152456552293824083",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/medicamentos\/6152456552293824083",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "136",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/movimientos",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/movimientos",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "11",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/movimientos?limite=100",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/movimientos (limite)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "2558",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/movimientos/",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/movimientos\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "37",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/movimientos/8672604906802101987",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/movimientos\/8672604906802101987",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "12",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/movimientos/verificar",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/movimientos\/verificar",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "2561",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/movimientos/verificar/",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/movimientos\/verificar\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "194",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/recetas",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/recetas",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "2563",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/recetas/",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/recetas\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "8",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/recetas/10",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/recetas\/10",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "2565",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/recetas/10/",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/recetas\/10\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "38",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/recetas/8582665613472925927",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/recetas\/8582665613472925927",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "0",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/auth/login",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/auth\/login ()({email,password})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "42",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/auth/login",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/auth\/login ()({email,password})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "2534",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/auth/login/",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/auth\/login\/ ()({email,password})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "1",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/auth/usuarios",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/auth\/usuarios ()({email,password,rol})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "2523",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/auth/usuarios/",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/auth\/usuarios\/ ()({email,password,rol})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "10",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/dispensaciones",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/dispensaciones ()({receta_id,lote_id})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "2532",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/dispensaciones/",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/dispensaciones\/ ()({receta_id,lote_id})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "5",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/lotes",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/lotes ()({medicamento_id,numero_lote,fecha_vencimiento,cantidad})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "2526",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/lotes/",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/lotes\/ ()({medicamento_id,numero_lote,fecha_vencimiento,cantidad})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "3",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/medicamentos",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/medicamentos ()({codigo,nombre,principio_activo,es_controlado,stock_minimo})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "2531",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/medicamentos/",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/medicamentos\/ ()({codigo,nombre,principio_activo,es_controlado,stock_minimo})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "7",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/recetas",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/recetas ()({paciente_rut,medicamento_id,cantidad_prescrita})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "2530",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/recetas/",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/recetas\/ ()({paciente_rut,medicamento_id,cantidad_prescrita})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "9",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/recetas/buscar",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/recetas\/buscar ()({paciente_rut})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "2525",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/recetas/buscar/",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/recetas\/buscar\/ ()({paciente_rut})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "1895",
+							"uri": "https://desarrolloseguro.duckdns.org/computeMetadata/v1/",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/computeMetadata\/v1\/ ()({email,password})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "1876",
+							"uri": "https://desarrolloseguro.duckdns.org/latest/meta-data/",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/latest\/meta-data\/ ()({email,password})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "1963",
+							"uri": "https://desarrolloseguro.duckdns.org/metadata/instance",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/metadata\/instance ()({email,password})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "1972",
+							"uri": "https://desarrolloseguro.duckdns.org/metadata/v1",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/metadata\/v1 ()({email,password})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "1913",
+							"uri": "https://desarrolloseguro.duckdns.org/opc/v1/instance/",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/opc\/v1\/instance\/ ()({email,password})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "1931",
+							"uri": "https://desarrolloseguro.duckdns.org/opc/v2/instance/",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/opc\/v2\/instance\/ ()({email,password})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "1981",
+							"uri": "https://desarrolloseguro.duckdns.org/openstack/latest/meta_data.json",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/openstack\/latest\/meta_data.json ()({email,password})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						}
+					],
+					"count": "56",
+					"systemic": false,
+					"solution": "",
+					"otherinfo": "",
+					"reference": "",
+					"cweid": "388",
+					"wascid": "20",
+					"sourceid": "2543"
+				},
+				{
+					"pluginid": "10111",
+					"alertRef": "10111",
+					"alert": "Authentication Request Identified",
+					"name": "Authentication Request Identified",
+					"riskcode": "0",
+					"confidence": "1",
+					"riskdesc": "Informational (Low)",
+					"desc": "<p>The given request has been identified as an authentication request. The 'Other Info' field contains a set of key=value lines which identify any relevant fields. If the request is in a context which has an Authentication Method set to \"Auto-Detect\" then this rule will change the authentication to match the request identified.</p>",
+					"instances":[ 
+						{
+							"id": "15",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/auth/usuarios",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/auth\/usuarios ()({email,password,rol})",
+							"method": "POST",
+							"param": "email",
+							"attack": "",
+							"evidence": "password",
+							"otherinfo": "userParam=email\nuserValue=zaproxy@example.com\npasswordParam=password"
+						},
+						{
+							"id": "14",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/auth/login",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/auth\/login ()({email,password})",
+							"method": "POST",
+							"param": "email",
+							"attack": "",
+							"evidence": "password",
+							"otherinfo": "userParam=email\nuserValue=zaproxy@example.com\npasswordParam=password"
+						}
+					],
+					"count": "2",
+					"systemic": false,
+					"solution": "<p>This is an informational alert rather than a vulnerability and so there is nothing to fix.</p>",
+					"otherinfo": "<p>userParam=email</p><p>userValue=zaproxy@example.com</p><p>passwordParam=password</p>",
+					"reference": "<p>https://www.zaproxy.org/docs/desktop/addons/authentication-helper/auth-req-id/</p>",
+					"cweid": "-1",
+					"wascid": "-1",
+					"sourceid": "8"
+				},
+				{
+					"pluginid": "10049",
+					"alertRef": "10049-1",
+					"alert": "Non-Storable Content",
+					"name": "Non-Storable Content",
+					"riskcode": "0",
+					"confidence": "2",
+					"riskdesc": "Informational (Medium)",
+					"desc": "<p>The response contents are not storable by caching components such as proxy servers. If the response does not contain sensitive, personal or user-specific information, it may benefit from being stored and cached, to improve performance.</p>",
+					"instances":[ 
+						{
+							"id": "19",
+							"uri": "https://desarrolloseguro.duckdns.org/health",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/health",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "no-store",
+							"otherinfo": ""
+						},
+						{
+							"id": "22",
+							"uri": "https://desarrolloseguro.duckdns.org/openapi.json",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/openapi.json",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "no-store",
+							"otherinfo": ""
+						},
+						{
+							"id": "20",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/auth/login",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/auth\/login ()({email,password})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "no-store",
+							"otherinfo": ""
+						},
+						{
+							"id": "18",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/auth/usuarios",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/auth\/usuarios ()({email,password,rol})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "no-store",
+							"otherinfo": ""
+						},
+						{
+							"id": "24",
+							"uri": "https://desarrolloseguro.duckdns.org/api/v1/medicamentos",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/api\/v1\/medicamentos ()({codigo,nombre,principio_activo,es_controlado,stock_minimo})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "no-store",
+							"otherinfo": ""
+						}
+					],
+					"count": "5",
+					"systemic": true,
+					"solution": "<p>The content may be marked as storable by ensuring that the following conditions are satisfied:</p><p>The request method must be understood by the cache and defined as being cacheable (\"GET\", \"HEAD\", and \"POST\" are currently defined as cacheable)</p><p>The response status code must be understood by the cache (one of the 1XX, 2XX, 3XX, 4XX, or 5XX response classes are generally understood)</p><p>The \"no-store\" cache directive must not appear in the request or response header fields</p><p>For caching by \"shared\" caches such as \"proxy\" caches, the \"private\" response directive must not appear in the response</p><p>For caching by \"shared\" caches such as \"proxy\" caches, the \"Authorization\" header field must not appear in the request, unless the response explicitly allows it (using one of the \"must-revalidate\", \"public\", or \"s-maxage\" Cache-Control response directives)</p><p>In addition to the conditions above, at least one of the following conditions must also be satisfied by the response:</p><p>It must contain an \"Expires\" header field</p><p>It must contain a \"max-age\" response directive</p><p>For \"shared\" caches such as \"proxy\" caches, it must contain a \"s-maxage\" response directive</p><p>It must contain a \"Cache Control Extension\" that allows it to be cached</p><p>It must have a status code that is defined as cacheable by default (200, 203, 204, 206, 300, 301, 404, 405, 410, 414, 501).</p>",
+					"otherinfo": "",
+					"reference": "<p>https://datatracker.ietf.org/doc/html/rfc7234</p><p>https://datatracker.ietf.org/doc/html/rfc7231</p><p>https://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html</p>",
+					"cweid": "524",
+					"wascid": "13",
+					"sourceid": "3"
+				},
+				{
+					"pluginid": "10015",
+					"alertRef": "10015",
+					"alert": "Re-examine Cache-control Directives",
+					"name": "Re-examine Cache-control Directives",
+					"riskcode": "0",
+					"confidence": "1",
+					"riskdesc": "Informational (Low)",
+					"desc": "<p>The cache-control header has not been set properly or is missing, allowing the browser and proxies to cache content. For static assets like css, js, or image files this might be intended, however, the resources should be reviewed to ensure that no sensitive content will be cached.</p>",
+					"instances":[ 
+						{
+							"id": "13",
+							"uri": "https://desarrolloseguro.duckdns.org/health",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/health",
+							"method": "GET",
+							"param": "cache-control",
+							"attack": "",
+							"evidence": "no-store",
+							"otherinfo": ""
+						},
+						{
+							"id": "17",
+							"uri": "https://desarrolloseguro.duckdns.org/openapi.json",
+							"nodeName": "https:\/\/desarrolloseguro.duckdns.org\/openapi.json",
+							"method": "GET",
+							"param": "cache-control",
+							"attack": "",
+							"evidence": "no-store",
+							"otherinfo": ""
+						}
+					],
+					"count": "2",
+					"systemic": false,
+					"solution": "<p>For secure content, ensure the cache-control HTTP header is set with \"no-cache, no-store, must-revalidate\". If an asset should be cached consider setting the directives \"public, max-age, immutable\".</p>",
+					"otherinfo": "",
+					"reference": "<p>https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#web-content-caching</p><p>https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control</p><p>https://grayduck.mn/2021/09/13/cache-control-recommendations/</p>",
+					"cweid": "525",
+					"wascid": "13",
+					"sourceid": "3"
+				}
+			]
+		}
+	],
+	"sequences":[
+	]
+
+}

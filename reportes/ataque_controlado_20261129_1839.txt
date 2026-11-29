@@ -1,0 +1,17 @@
+﻿Fecha: 29-11-2026 18:39:58 · Version desplegada: 2886a33
+Preparado: lote 3 con stock 10 y 40 recetas de 1 unidad.
+
+[BLOQUEADO] Ráfaga concurrente (race condition): 10 dispensadas, 30 rechazadas (409), stock final 0, nodos {'nodo-us-east-1b': 20, 'nodo-us-east-1a': 20}
+[BLOQUEADO] Misma receta x10 en paralelo: códigos: Counter({409: 9, 201: 1})
+[BLOQUEADO] JWT manipulado (payload alterado / alg=none): respuestas 401 y 401
+[BLOQUEADO] Inyección SQL / Path Traversal: respuestas 422, 422, 422
+[BLOQUEADO] Integridad de la auditoría (hash encadenado): 26 registros verificados
+
+===== RESUMEN =====
+  OK  Ráfaga concurrente (race condition)
+  OK  Misma receta x10 en paralelo
+  OK  JWT manipulado (payload alterado / alg=none)
+  OK  Inyección SQL / Path Traversal
+  OK  Integridad de la auditoría (hash encadenado)
+Controles que resistieron: 5/5
+
