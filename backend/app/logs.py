@@ -43,5 +43,7 @@ _auditoria = logging.getLogger("far.auditoria")
 
 
 def log_evento(tipo: str, **datos) -> None:
-    """Evento de seguridad hacia el estándar de Auditoría (consumible por CloudWatch/SIEM)."""
+    """Evento de seguridad: log JSON local (CloudWatch/SIEM) + envío al módulo AUD de MediNet-Core."""
     _auditoria.info(tipo, extra={"evento": {"tipo": tipo, **datos}})
+    from . import aud  # import diferido: evita dependencia circular con config/security
+    aud.emitir(tipo, datos)  # notificación asíncrona al módulo AUD (Grupo 1) de MediNet-Core

@@ -1,17 +1,20 @@
+import logging
 from datetime import timedelta, timezone
 
+import jwt
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .. import models, schemas
+from .. import iam, models, schemas
 from ..config import get_settings
 from ..database import get_db
 from ..logs import log_evento
 from ..security import (HASH_FICTICIO, crear_token, hash_password, requiere_rol,
-                        verificar_password)
+                        usuario_actual, verificar_password)
 
 router = APIRouter(prefix="/auth", tags=["Autenticación"])
+log = logging.getLogger("far.auth")
 CRED_INVALIDAS = "Credenciales inválidas"  # mensaje genérico: no revela si el email existe
 
 
@@ -19,10 +22,8 @@ def _con_zona(dt):
     return dt if dt is None or dt.tzinfo else dt.replace(tzinfo=timezone.utc)
 
 
-@router.post("/login", response_model=schemas.TokenOut,
-             responses={401: {"model": schemas.Error}, 423: {"model": schemas.Error, "description": "Cuenta bloqueada"}})
-def login(datos: schemas.LoginIn, db: Session = Depends(get_db)):
-    """Inicia sesión. 5 intentos fallidos => bloqueo de 15 minutos (estado en RDS, válido entre nodos)."""
+def autenticar_credenciales(datos: schemas.LoginIn, db: Session) -> models.Usuario:
+    """Verificación de credenciales con Argon2id y bloqueo de cuenta (lo usa el modo local y el IAM simulado)."""
     s = get_settings()
     # FOR UPDATE: dos nodos no pueden contar mal los intentos fallidos del mismo usuario.
     usuario = db.scalar(select(models.Usuario).where(models.Usuario.email == datos.email.lower()).with_for_update())
@@ -52,7 +53,42 @@ def login(datos: schemas.LoginIn, db: Session = Depends(get_db)):
     usuario.bloqueado_hasta = None
     db.commit()
     log_evento("LOGIN_OK", usuario_id=usuario.id)
-    return schemas.TokenOut(access_token=crear_token(usuario), expira_en_min=s.jwt_minutes)
+    return usuario
+
+
+@router.post("/login", response_model=schemas.TokenOut,
+             responses={401: {"model": schemas.Error}, 423: {"model": schemas.Error, "description": "Cuenta bloqueada"},
+                        502: {"model": schemas.Error, "description": "IAM (Grupo 2) no disponible"}})
+def login(datos: schemas.LoginIn, db: Session = Depends(get_db)):
+    """Inicia sesión a través de IAM (Grupo 2). Según IAM_MODO: local (EVA03), mock (IAM simulado) o remoto.
+
+    FAR actúa como proxy del login: las credenciales viajan por HTTPS a IAM y FAR no las almacena (modo remoto).
+    El token devuelto es el JWT de IAM, que FAR valida en cada petición.
+    """
+    s = get_settings()
+    if s.iam_modo == "local":
+        return schemas.TokenOut(access_token=crear_token(autenticar_credenciales(datos, db)),
+                                expira_en_min=s.jwt_minutes)
+    if s.iam_modo == "mock":
+        return schemas.TokenOut(access_token=iam.emitir_token_mock(autenticar_credenciales(datos, db)),
+                                expira_en_min=s.jwt_minutes)
+    try:
+        token = iam.login_remoto(datos.email, datos.password)
+        iam.validar_token(token)  # nunca se reenvía al frontend un token que FAR no aceptaría
+    except PermissionError:
+        log_evento("LOGIN_FALLIDO", motivo="rechazado_por_iam")
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, CRED_INVALIDAS)
+    except (iam.ErrorIAM, jwt.PyJWTError) as e:
+        log.warning("IAM remoto no disponible o token no válido: %s", type(e).__name__)
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, "Servicio de identidad (IAM) no disponible")
+    log_evento("LOGIN_OK", via="iam_remoto")
+    return schemas.TokenOut(access_token=token, expira_en_min=s.jwt_minutes)
+
+
+@router.get("/yo", response_model=schemas.UsuarioOut, responses={401: {"model": schemas.Error}})
+def yo(usuario: models.Usuario = Depends(usuario_actual)):
+    """Usuario autenticado y su rol en FAR (lo usa el frontend para mostrar u ocultar acciones)."""
+    return usuario
 
 
 @router.post("/usuarios", response_model=schemas.UsuarioOut, status_code=201,

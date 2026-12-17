@@ -110,3 +110,33 @@ class MovimientoStock(Base):
     fecha_iso: Mapped[str] = mapped_column(String(40))
     hash_anterior: Mapped[str] = mapped_column(String(64))
     hash: Mapped[str] = mapped_column(String(64), unique=True)
+
+
+# ---------------------------------------------------------------------------------------------
+# Tablas de los SIMULADORES (mocks) de otros módulos de MediNet-Core. Se usan solo mientras el
+# grupo proveedor no publique su endpoint; se declaran como tales en el video y en el informe.
+# ---------------------------------------------------------------------------------------------
+class MockIamLlave(Base):
+    """Par de llaves RSA del IAM simulado (Grupo 2). La privada se guarda cifrada con AES-256-GCM."""
+    __tablename__ = "mock_iam_llaves"
+
+    kid: Mapped[str] = mapped_column(String(32), primary_key=True)
+    privada_cifrada: Mapped[bytes] = mapped_column(LargeBinary)
+    creada_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=ahora)
+
+
+class MockAudEvento(Base):
+    """Eventos recibidos por el webhook simulado de AUD (Grupo 1). Solo INSERT + hash encadenado."""
+    __tablename__ = "mock_aud_eventos"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    id_evento: Mapped[str] = mapped_column(String(36), unique=True)   # idempotencia ante reintentos
+    modulo: Mapped[str] = mapped_column(String(10))
+    tipo: Mapped[str] = mapped_column(String(40), index=True)
+    severidad: Mapped[str] = mapped_column(String(10))
+    actor: Mapped[str] = mapped_column(String(120))
+    detalle: Mapped[str] = mapped_column(String(500))
+    ocurrido_en: Mapped[str] = mapped_column(String(40))
+    recibido_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=ahora)
+    hash_anterior: Mapped[str] = mapped_column(String(64))
+    hash: Mapped[str] = mapped_column(String(64), unique=True)

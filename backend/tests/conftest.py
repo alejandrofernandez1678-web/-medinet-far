@@ -11,6 +11,9 @@ os.environ.setdefault("HMAC_KEY", "hmac-solo-para-pruebas-" + "y" * 32)
 os.environ.setdefault("ADMIN_EMAIL", "admin@far.test")
 os.environ.setdefault("ADMIN_PASSWORD", "AdminDePruebas#2026")
 os.environ.setdefault("CORS_ORIGINS", "https://far.test")
+os.environ.setdefault("IAM_MODO", "mock")   # las pruebas corren con el mismo modo que producción
+os.environ.setdefault("AUD_MODO", "mock")
+os.environ.setdefault("AUD_URL", "sin-destino")  # nunca se hace HTTP real en las pruebas
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
@@ -18,6 +21,15 @@ from fastapi.testclient import TestClient  # noqa: E402
 from app.main import app  # noqa: E402
 
 API = "/api/v1"
+
+
+@pytest.fixture(autouse=True)
+def eventos_aud(monkeypatch):
+    """Los eventos hacia AUD se capturan en memoria (el webhook simulado se prueba por HTTP aparte)."""
+    from app import aud
+    enviados = []
+    monkeypatch.setattr(aud, "_despachar", enviados.append)
+    return enviados
 
 
 @pytest.fixture(scope="session")

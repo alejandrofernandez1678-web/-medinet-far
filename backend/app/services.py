@@ -55,6 +55,8 @@ def dispensar_receta(db: Session, receta_id: int, lote_id: int,
         registrar_movimiento(db, tipo="DISPENSACION", lote_id=lote.id, cantidad=-receta.cantidad_prescrita,
                              usuario_id=usuario.id, detalle=f"receta={receta.id}")
         db.commit()
+        log_evento("DISPENSACION_OK", receta_id=receta.id, lote_id=lote.id, usuario_id=usuario.id,
+                   controlado=medicamento.es_controlado)
         return dispensacion, lote.cantidad
     except Exception:
         db.rollback()  # libera los bloqueos de fila ante cualquier error

@@ -9,12 +9,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import func, insert, select, text
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
-from . import models
+from . import iam, models
 from .config import get_settings
 from .database import Base, engine, es_postgres
 from .logs import configurar_logs, log_evento
-from .routers import auth, farmacia, inventario
+from .routers import auth, farmacia, inventario, mocks
 from .security import hash_password
 
 configurar_logs()
@@ -25,6 +26,8 @@ _TRIGGER_INMUTABLE = [
     """CREATE OR REPLACE FUNCTION far_bloquear_modificacion() RETURNS trigger AS $$
        BEGIN RAISE EXCEPTION 'movimientos_stock es inmutable (solo INSERT)'; END; $$ LANGUAGE plpgsql""",
     """CREATE OR REPLACE TRIGGER trg_movimientos_inmutables BEFORE UPDATE OR DELETE ON movimientos_stock
+       FOR EACH ROW EXECUTE FUNCTION far_bloquear_modificacion()""",
+    """CREATE OR REPLACE TRIGGER trg_mock_aud_inmutables BEFORE UPDATE OR DELETE ON mock_aud_eventos
        FOR EACH ROW EXECUTE FUNCTION far_bloquear_modificacion()""",
 ]
 
@@ -44,6 +47,10 @@ def inicializar_bd() -> None:
                 email=settings.admin_email.lower(), password_hash=hash_password(settings.admin_password),
                 rol="ADMIN", intentos_fallidos=0))
             log_evento("ADMIN_INICIAL_CREADO")
+        if settings.iam_modo == "mock":
+            with Session(bind=conn) as sesion:
+                iam.asegurar_llave_mock(sesion)
+                sesion.commit()
 
 
 @asynccontextmanager
@@ -126,5 +133,11 @@ def health():
     return {"estado": "ok", "nodo": settings.node_name}
 
 
-for r in (auth.router, inventario.router, farmacia.router):
+for r in (auth.router, inventario.router, farmacia.router, mocks.router_estado):
     app.include_router(r, prefix="/api/v1")
+
+# Simuladores de módulos proveedores: solo existen mientras el modo correspondiente sea "mock".
+if settings.iam_modo == "mock":
+    app.include_router(mocks.router_iam, prefix="/api")
+if settings.aud_modo == "mock":
+    app.include_router(mocks.router_aud, prefix="/api")

@@ -18,9 +18,10 @@ from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatc
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from . import models
+from . import iam, models
 from .config import get_settings
 from .database import get_db
 from .logs import log_evento
@@ -62,13 +63,22 @@ def _no_autorizado() -> HTTPException:
 
 def usuario_actual(cred: HTTPAuthorizationCredentials | None = Depends(_bearer),
                    db: Session = Depends(get_db)) -> models.Usuario:
+    """Autentica la petición. Con IAM_MODO mock/remoto solo se aceptan JWT firmados por IAM (Grupo 2)."""
     if cred is None:
         raise _no_autorizado()
+    s = get_settings()
     try:
-        datos = jwt.decode(cred.credentials, get_settings().jwt_secret, algorithms=[ALGORITMO],
-                           issuer=EMISOR, options={"require": ["exp", "sub", "iss"]})
-        usuario = db.get(models.Usuario, int(datos["sub"]))
-    except (jwt.PyJWTError, ValueError):
+        if s.iam_modo == "local":
+            datos = jwt.decode(cred.credentials, s.jwt_secret, algorithms=[ALGORITMO],
+                               issuer=EMISOR, options={"require": ["exp", "sub", "iss"]})
+            usuario = db.get(models.Usuario, int(datos["sub"]))
+        else:
+            email = iam.validar_token(cred.credentials)
+            usuario = db.scalar(select(models.Usuario).where(models.Usuario.email == email))
+            if usuario is None:  # identidad válida en IAM, pero sin habilitación en FAR
+                log_evento("ACCESO_DENEGADO", motivo="usuario_iam_no_habilitado_en_far")
+                raise HTTPException(status.HTTP_403_FORBIDDEN, "Usuario sin acceso al módulo FAR")
+    except (jwt.PyJWTError, ValueError, iam.ErrorIAM):
         log_evento("TOKEN_INVALIDO")
         raise _no_autorizado()
     if usuario is None:

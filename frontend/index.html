@@ -7,20 +7,174 @@
   <link rel="stylesheet" href="/estilos.css">
 </head>
 <body>
-  <main>
-    <h1>MediNet-Core</h1>
-    <p class="sub">Módulo FAR · Farmacia e Insumos</p>
-    <section class="tarjeta">
-      <h2>Estado del servicio</h2>
-      <p>API: <strong id="estado">consultando…</strong></p>
-      <p>Nodo que respondió: <strong id="nodo">—</strong></p>
-      <p class="nota">Recargue la página: el balanceador (ALB) reparte las peticiones entre los nodos de las 2 zonas de disponibilidad.</p>
-    </section>
-    <section class="tarjeta">
-      <h2>Documentación de la API</h2>
-      <p><a href="/openapi.json">Contrato OpenAPI (JSON)</a></p>
+  <header class="barra">
+    <div class="marca">
+      <span class="logo">FAR</span>
+      <div>
+        <strong>MediNet-Core</strong>
+        <small>Farmacia e Insumos · Grupo 5</small>
+      </div>
+    </div>
+    <div class="estado-barra">
+      <span class="chip" id="chip-api">API: …</span>
+      <span class="chip" id="chip-nodo">Nodo: —</span>
+      <span class="chip oculto" id="chip-usuario"></span>
+      <button class="btn-sec oculto" id="btn-salir" type="button">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <!-- ===================== LOGIN ===================== -->
+  <main id="vista-login" class="centro">
+    <section class="tarjeta login">
+      <h1>Iniciar sesión</h1>
+      <p class="sub">Autenticación centralizada en <strong>IAM (Grupo 2)</strong>. FAR valida el JWT y aplica sus propios roles.</p>
+      <form id="form-login" autocomplete="on">
+        <label>Correo<input name="email" type="email" required maxlength="120" autocomplete="username"></label>
+        <label>Contraseña<input name="password" type="password" required maxlength="128" autocomplete="current-password"></label>
+        <button type="submit">Ingresar</button>
+        <p class="msg" id="msg-login" role="alert"></p>
+      </form>
     </section>
   </main>
+
+  <!-- ===================== APLICACIÓN ===================== -->
+  <div id="vista-app" class="oculto">
+    <nav class="pestanas" id="pestanas">
+      <button type="button" data-tab="stock" class="activa">Stock</button>
+      <button type="button" data-tab="recetas">Recetas</button>
+      <button type="button" data-tab="despacho">Despacho</button>
+      <button type="button" data-tab="auditoria" data-roles="ADMIN QUIMICO_FARMACEUTICO">Auditoría</button>
+      <button type="button" data-tab="integraciones">Integraciones</button>
+      <button type="button" data-tab="admin" data-roles="ADMIN">Usuarios</button>
+    </nav>
+
+    <main class="contenido">
+      <!-- STOCK -->
+      <section id="tab-stock" class="tab">
+        <div class="fila-titulo">
+          <h2>Control de stock</h2>
+          <form id="form-buscar" class="en-linea">
+            <input name="buscar" placeholder="Buscar fármaco…" maxlength="60">
+            <button type="submit">Buscar</button>
+          </form>
+        </div>
+        <div class="leyenda"><span class="punto critico"></span> Crítico (≤ mínimo) <span class="punto bajo"></span> Bajo (≤ 1,5 × mínimo) <span class="punto ok"></span> Normal</div>
+        <div class="kpis" id="kpis"></div>
+        <table class="tabla"><thead><tr><th>Código</th><th>Fármaco</th><th>Principio activo</th><th>Tipo</th><th class="num">Stock</th><th class="num">Mínimo</th><th>Estado</th></tr></thead>
+          <tbody id="tbody-stock"></tbody></table>
+        <div id="panel-lotes" class="tarjeta oculto">
+          <h3 id="titulo-lotes">Lotes</h3>
+          <table class="tabla"><thead><tr><th>ID lote</th><th>N.º lote</th><th>Vencimiento</th><th class="num">Cantidad</th></tr></thead><tbody id="tbody-lotes"></tbody></table>
+        </div>
+        <div class="dos-col solo-gestor">
+          <form id="form-medicamento" class="tarjeta">
+            <h3>Nuevo fármaco</h3>
+            <label>Código (8 caracteres A-Z/0-9)<input name="codigo" required pattern="[A-Z0-9]{8}" maxlength="8"></label>
+            <label>Nombre<input name="nombre" required maxlength="120"></label>
+            <label>Principio activo<input name="principio_activo" required maxlength="120"></label>
+            <label>Stock mínimo<input name="stock_minimo" type="number" min="0" max="100000" value="10"></label>
+            <label class="check"><input name="es_controlado" type="checkbox"> Controlado (psicotrópico / estupefaciente)</label>
+            <button type="submit">Registrar</button>
+            <p class="msg" role="status"></p>
+          </form>
+          <form id="form-lote" class="tarjeta">
+            <h3>Ingreso de lote</h3>
+            <label>Fármaco<select name="medicamento_id" class="sel-medicamento" required></select></label>
+            <label>N.º de lote<input name="numero_lote" required pattern="[A-Z0-9\-]{3,30}" maxlength="30" placeholder="L2026-001"></label>
+            <label>Vencimiento<input name="fecha_vencimiento" type="date" required></label>
+            <label>Cantidad<input name="cantidad" type="number" min="1" max="100000" required></label>
+            <button type="submit">Ingresar stock</button>
+            <p class="msg" role="status"></p>
+          </form>
+        </div>
+      </section>
+
+      <!-- RECETAS -->
+      <section id="tab-recetas" class="tab oculto">
+        <h2>Recetas</h2>
+        <p class="aviso">Dependencia declarada: las recetas provienen de HCE (módulo sin grupo asignado) y los pacientes de PAC (Grupo 6). Se usan <strong>datos sintéticos</strong> con RUT válidos (módulo 11). El RUT se guarda cifrado y se muestra enmascarado.</p>
+        <div class="dos-col">
+          <form id="form-receta" class="tarjeta solo-gestor">
+            <h3>Registrar receta</h3>
+            <label>RUT del paciente<input name="paciente_rut" required maxlength="12" placeholder="12.345.678-5"></label>
+            <label>Fármaco<select name="medicamento_id" class="sel-medicamento" required></select></label>
+            <label>Cantidad prescrita<input name="cantidad_prescrita" type="number" min="1" max="1000" required></label>
+            <button type="submit">Registrar</button>
+            <p class="msg" role="status"></p>
+          </form>
+          <form id="form-buscar-receta" class="tarjeta solo-gestor">
+            <h3>Buscar por paciente</h3>
+            <label>RUT<input name="paciente_rut" required maxlength="12"></label>
+            <button type="submit">Buscar</button>
+            <p class="msg" role="status"></p>
+          </form>
+        </div>
+        <table class="tabla"><thead><tr><th>Receta</th><th>Paciente</th><th>Fármaco</th><th class="num">Cantidad</th><th>Estado</th></tr></thead><tbody id="tbody-recetas"></tbody></table>
+      </section>
+
+      <!-- DESPACHO -->
+      <section id="tab-despacho" class="tab oculto">
+        <h2>Despacho por receta</h2>
+        <p class="sub">Transacción ACID: bloqueo de fila (SELECT … FOR UPDATE), stock nunca negativo y una receta se dispensa una sola vez.</p>
+        <div class="dos-col">
+          <form id="form-cargar-receta" class="tarjeta">
+            <h3>1. Cargar receta</h3>
+            <label>N.º de receta<input name="receta_id" type="number" min="1" required></label>
+            <button type="submit">Cargar</button>
+            <p class="msg" role="status"></p>
+            <dl id="detalle-receta" class="detalle"></dl>
+          </form>
+          <form id="form-despacho" class="tarjeta">
+            <h3>2. Seleccionar lote y despachar</h3>
+            <label>Lote (vence primero, sale primero)<select name="lote_id" id="sel-lote" required></select></label>
+            <button type="submit" id="btn-despachar" disabled>Despachar</button>
+            <p class="msg" role="status"></p>
+          </form>
+        </div>
+      </section>
+
+      <!-- AUDITORÍA -->
+      <section id="tab-auditoria" class="tab oculto">
+        <h2>Auditoría</h2>
+        <div class="dos-col">
+          <div class="tarjeta">
+            <div class="fila-titulo"><h3>Movimientos de stock (FAR, inmutable)</h3><button type="button" id="btn-verificar-far" class="btn-sec">Verificar cadena</button></div>
+            <p class="msg" id="msg-cadena-far"></p>
+            <table class="tabla compacta"><thead><tr><th>#</th><th>Tipo</th><th>Lote</th><th class="num">Cant.</th><th>Hash</th></tr></thead><tbody id="tbody-mov"></tbody></table>
+          </div>
+          <div class="tarjeta">
+            <div class="fila-titulo"><h3>Eventos enviados a AUD (Grupo 1)</h3><button type="button" id="btn-verificar-aud" class="btn-sec">Verificar cadena</button></div>
+            <p class="aviso" id="aviso-aud">Consola del webhook AUD.</p>
+            <p class="msg" id="msg-cadena-aud"></p>
+            <table class="tabla compacta"><thead><tr><th>#</th><th>Evento</th><th>Severidad</th><th>Actor</th><th>Hora (UTC)</th></tr></thead><tbody id="tbody-aud"></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- INTEGRACIONES -->
+      <section id="tab-integraciones" class="tab oculto">
+        <h2>Integración MediNet-Core</h2>
+        <div class="tres-col" id="tarjetas-integracion"></div>
+        <div class="tarjeta">
+          <h3>Token de sesión (emitido por IAM)</h3>
+          <dl class="detalle" id="detalle-token"></dl>
+        </div>
+      </section>
+
+      <!-- USUARIOS -->
+      <section id="tab-admin" class="tab oculto">
+        <h2>Habilitación de usuarios en FAR</h2>
+        <p class="sub">La identidad vive en IAM; aquí se asigna el rol de farmacia (mínimo privilegio). El alta genera un evento de severidad ALTA hacia AUD.</p>
+        <form id="form-usuario" class="tarjeta angosta">
+          <label>Correo<input name="email" type="email" required maxlength="120"></label>
+          <label>Contraseña inicial (mín. 12)<input name="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password"></label>
+          <label>Rol<select name="rol"><option value="TECNICO">Técnico de farmacia</option><option value="QUIMICO_FARMACEUTICO">Químico farmacéutico</option><option value="ADMIN">Administrador</option></select></label>
+          <button type="submit">Habilitar</button>
+          <p class="msg" role="status"></p>
+        </form>
+      </section>
+    </main>
+  </div>
   <script src="/app.js"></script>
 </body>
 </html>
